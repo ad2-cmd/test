@@ -45,6 +45,8 @@ class CreativeArtifact(BaseModel):
     creative_brief: Optional[str] = None
     synopses: List[Any] = []
     selected_synopsis: Optional[str] = None
+    director_treatment_stub: Optional[str] = None
+    risks: List[str] = []
 
 class Artifacts(BaseModel):
     brief: BriefArtifact = Field(default_factory=BriefArtifact)
