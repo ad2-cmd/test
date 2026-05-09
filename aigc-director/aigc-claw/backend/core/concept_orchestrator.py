@@ -106,6 +106,8 @@ class ConceptOrchestrator:
         sub_approvals: Optional[Dict[str, bool]] = None
     ) -> ConceptProject:
         project = self.get_project(project_id)
+        if not project:
+            raise ValueError(f"Project {project_id} not found.")
         manager = ApprovalGateManager(project)
         
         is_approved = manager.approve(gate_id, decision_by=decision_by, sub_approvals=sub_approvals)
@@ -124,6 +126,8 @@ class ConceptOrchestrator:
 
     def reject_gate(self, project_id: str, gate_id: str, decision_by: str, notes: str) -> ConceptProject:
         project = self.get_project(project_id)
+        if not project:
+            raise ValueError(f"Project {project_id} not found.")
         manager = ApprovalGateManager(project)
         manager.reject(gate_id, decision_by=decision_by, notes=notes)
         self.state_store.save_project(project)
@@ -132,6 +136,8 @@ class ConceptOrchestrator:
     def edit_project(self, project_id: str, changed_fields: list, reason: str) -> ConceptProject:
         """Példa manuális beavatkozásra: Snapshot készítése"""
         project = self.get_project(project_id)
+        if not project:
+            raise ValueError(f"Project {project_id} not found.")
         self.state_store.create_snapshot(project, reason=reason, stage=project.current_stage)
         # Ide jönne az adatok tényleges felülírása a patch paraméterből
         self.state_store.save_project(project)
@@ -139,5 +145,7 @@ class ConceptOrchestrator:
 
     def export_concept_package(self, project_id: str) -> str:
         project = self.get_project(project_id)
+        if not project:
+            raise ValueError(f"Project {project_id} not found.")
         manager = ApprovalGateManager(project)
         return self.exporter.export(project, manager)
