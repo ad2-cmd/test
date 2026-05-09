@@ -12,9 +12,11 @@ class ApprovalGate(BaseModel):
     status: str = "pending"
     sub_approvals: Optional[SubApprovals] = None
     decision: Optional[str] = None
-    approved_at: Optional[datetime] = None
-    approved_by: Optional[str] = None
+    decision_by: Optional[str] = None
+    decision_at: Optional[datetime] = None
     notes: str = ""
+    changed_fields: List[str] = []
+    manual_override: bool = False
 
 class VersionSnapshot(BaseModel):
     version_id: str
