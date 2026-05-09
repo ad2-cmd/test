@@ -14,10 +14,16 @@ from backend.core.models.concept_schema import ConceptProject
 def test_valid_json_parsing():
     valid_json = """
     {
+        "structured_brief": "Valid brief here",
         "goals": "Increase brand awareness",
+        "kpis": "1M views",
         "target_audience": "Young adults 18-25",
-        "kpi": "1M views",
-        "missing_critical_info": ["Budget constraints"]
+        "channels": ["TikTok"],
+        "timing": "2026 Q3",
+        "budget_range": "10-15M",
+        "mandatory_elements": ["Logo"],
+        "assumptions": ["Mobile viewing"],
+        "missing_information": ["Budget constraints"]
     }
     """
     is_valid, parsed_model, error_msg = ConceptValidator.validate_llm_json(valid_json, BriefIntakeOutput)
@@ -27,16 +33,22 @@ def test_valid_json_parsing():
     assert parsed_model is not None
     assert parsed_model.goals == "Increase brand awareness"
     assert parsed_model.target_audience == "Young adults 18-25"
-    assert parsed_model.kpi == "1M views"
-    assert parsed_model.missing_critical_info == ["Budget constraints"]
+    assert parsed_model.kpis == "1M views"
+    assert parsed_model.missing_information == ["Budget constraints"]
 
 def test_invalid_json_format():
     invalid_json = """
     {
+        "structured_brief": "Valid brief here",
         "goals": "Increase brand awareness",
+        "kpis": "1M views",
         "target_audience": "Young adults 18-25",
-        "kpi": "1M views",
-        "missing_critical_info": ["Budget constraints"
+        "channels": ["TikTok"],
+        "timing": "2026 Q3",
+        "budget_range": "10-15M",
+        "mandatory_elements": ["Logo"],
+        "assumptions": ["Mobile viewing"],
+        "missing_information": ["Budget constraints"
     """ # Missing closing brackets
     
     is_valid, parsed_model, error_msg = ConceptValidator.validate_llm_json(invalid_json, BriefIntakeOutput)
@@ -47,12 +59,17 @@ def test_invalid_json_format():
     assert "Invalid JSON format" in error_msg
 
 def test_schema_validation_failure_missing_fields():
-    # Missing required 'kpi' field
+    # Missing required 'kpis' and 'budget_range' fields
     invalid_schema_json = """
     {
+        "structured_brief": "Valid brief here",
         "goals": "Increase brand awareness",
         "target_audience": "Young adults 18-25",
-        "missing_critical_info": ["Budget constraints"]
+        "channels": ["TikTok"],
+        "timing": "2026 Q3",
+        "mandatory_elements": ["Logo"],
+        "assumptions": ["Mobile viewing"],
+        "missing_information": ["Budget constraints"]
     }
     """
     
@@ -62,11 +79,12 @@ def test_schema_validation_failure_missing_fields():
     assert parsed_model is None
     assert error_msg is not None
     assert "Schema validation failed" in error_msg
-    assert "kpi" in error_msg
+    assert "kpis" in error_msg
+    assert "budget_range" in error_msg
 
 def test_format_retry_prompt():
     original_prompt = "Generate a brief."
-    error_message = "Field 'kpi' is missing."
+    error_message = "Field 'kpis' is missing."
     retry_prompt = ConceptValidator.format_retry_prompt(original_prompt, error_message)
     
     assert original_prompt in retry_prompt
